@@ -24,17 +24,15 @@ Optional arguments::
     apikey
         https://trello.com/app-key
 
-    token
-        http://stackoverflow.com/questions/17178907
-
-    token_file
-        the token stored in a file
-
     boards
         default: all
 
     filters
         default: all
+
+To get a token, see http://stackoverflow.com/questions/17178907
+
+.. include:: /_token.rst
 """
 
 # Possible API methods to add:

@@ -8,9 +8,9 @@ Config example::
     url = https://zammad.example.com/api/v1/
     token = <authentication-token>
 
-Optionally use ``token_file`` to store the token in a file instead
-of plain in the config file.
+The authentication token is optional.
 
+.. include:: /_token.rst
 """
 
 import json

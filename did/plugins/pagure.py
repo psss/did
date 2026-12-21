@@ -11,8 +11,10 @@ Config example::
 
 Use ``login`` to override the default email address for searching.
 See the :doc:`config` documentation for details on using aliases.
-The authentication token is optional and can be stored in a file
-pointed to by ``token_file`` instead of ``token``.
+The authentication token is optional.
+
+.. include:: /_token.rst
+
 
 It's also possible to set a timeout, if not specified it defaults to
 60 seconds.

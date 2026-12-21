@@ -10,9 +10,10 @@ Configuration example::
     token = ...
 
 You need to generate authentication token at the server. The only
-scope you need to enable is `org:read`. If you prefer to store the
-token in a file, use ``token_file`` to point to the file that has
-your token.
+scope you need to enable is `org:read`.
+
+.. include:: /_token.rst
+
 
 It's also possible to set a timeout, if not specified it defaults to
 60 seconds.

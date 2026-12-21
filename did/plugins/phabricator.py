@@ -16,6 +16,8 @@ get yourself a "Conduit API token". The token and the actual users for
 which we query stats are decoupled, allowing you to specify more than
 one username.
 
+.. include:: /_token.rst
+
 We use these endpoints for the most part:
 
 * https://secure.phabricator.com/conduit/method/differential.revision.search/
