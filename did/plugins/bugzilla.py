@@ -125,11 +125,10 @@ class Bugzilla():
             if "not a valid username" in str(error):
                 log.debug(error)
                 return []
-            # Otherwise suggest to bake bugzilla cookies
+            # Otherwise report the error received
             log.error("An error encountered, while searching for bugs.")
             log.debug(error)
-            raise ReportError(
-                "Have you baked cookies using the 'bugzilla login' command?") from error
+            raise ReportError(error.faultString) from error
         log.debug("Search result:")
         log.debug(pretty(result))
         bugs = dict((bug.id, bug) for bug in result)
