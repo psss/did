@@ -182,7 +182,7 @@ class Confluence():
             stats: "ConfluenceStats") -> list[dict[str, Any]]:
         "Fetch all versions of the given page"
         if stats.parent is None:
-            raise RuntimeError("f{stats} not initialized")
+            raise RuntimeError(f"{stats} not initialized")
         version_url = f"{stats.parent.url}/rest/experimental/content/{page_id}/version"
         versions = []
         start = 0
