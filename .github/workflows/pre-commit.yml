@@ -10,8 +10,8 @@ jobs:
   pre-commit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
       # ensure all dependencies are available to satisfy pylint pre-commit hook checks
@@ -19,7 +19,7 @@ jobs:
       - run: python -m venv --system-site-packages .venv
       - run: source .venv/bin/activate && pip install --upgrade pip setuptools pre-commit
       - run: source .venv/bin/activate && python -m pip install --upgrade '.[all]'  --upgrade-strategy eager
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/pre-commit
           key: pre-commit-3|${{ env.pythonLocation }}|${{ hashFiles('.pre-commit-config.yaml') }}
