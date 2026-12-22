@@ -587,6 +587,11 @@ class ConfluenceStatsGroup(StatsGroup):
                 response.raise_for_status()
             except requests.exceptions.HTTPError as error:
                 log.error(error)
+                if response.status_code == HTTPStatus.NOT_FOUND:
+                    raise ReportError(
+                        f"Confluence authentication failed, {response.url} not found. "
+                        "Check the `url` and `auth_url` options."
+                        ) from error
                 raise ReportError(
                     "Confluence authentication failed. Check credentials or kinit."
                     ) from error

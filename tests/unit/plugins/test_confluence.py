@@ -2,9 +2,13 @@
 """ Tests for the Confluence plugin """
 
 import logging
+from http import HTTPStatus
+from typing import Any
 
 import pytest
+import requests
 from _pytest.logging import LogCaptureFixture
+from _pytest.monkeypatch import MonkeyPatch
 
 import did.base
 import did.cli
@@ -153,6 +157,25 @@ url = https://localhost
     with caplog.at_level(logging.ERROR):
         did.cli.main("today")
         assert "Failed to connect to Confluence" in caplog.text
+
+
+@pytest.mark.parametrize(("status", "expected"), [
+    (HTTPStatus.NOT_FOUND, r"step-auth-gss not found. Check the `url` and `auth_url`"),
+    (HTTPStatus.UNAUTHORIZED, r"Check credentials or kinit"),
+    ])
+def test_auth_error_message(
+        monkeypatch: MonkeyPatch, status: HTTPStatus, expected: str) -> None:
+    """ A missing auth page is not blamed on credentials """
+    def get(_session: requests.Session, url: str, **_: Any) -> requests.Response:
+        response = requests.Response()
+        response.status_code = status
+        response.url = url
+        return response
+
+    monkeypatch.setattr(requests.Session, "get", get)
+    did.base.Config(CONFIG)
+    with pytest.raises(did.base.ReportError, match=expected):
+        _ = ConfluenceStatsGroup("confluence").session
 
 
 def test_missing_token() -> None:
