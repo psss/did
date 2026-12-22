@@ -7,15 +7,18 @@ Config example::
     type = forgejo
     url = https://forge.fedoraproject.org
     token = <authentication-token>
+    token_command = <command-to-fetch-token>
     login = <username>
 
 Use ``login`` to override the default email address for searching.
 See the :doc:`config` documentation for details on using aliases.
 
-The authentication token is *not* optional: you can either provide it
-directly or store it in a file pointed to by ``token_file``.
+The authentication token is *not* optional.
+One of ``token``, ``token_file`` or ``token_command`` has to be defined.
 Go to https://forge.fedoraproject.org/user/settings/applications and
 generate a new token.
+
+.. include:: /_token.rst
 
 It's also possible to set a timeout, if not specified it defaults to
 60 seconds.
