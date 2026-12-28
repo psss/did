@@ -37,6 +37,10 @@ pull request is still open or merged later, and reviews performed
 long ago are no longer reported in the period the pull request
 merged.
 
+GitHub comments and reviews from the **last day** of the selected
+period are no longer missed, and these stats now work correctly
+for weekdays such as ``did last monday``.
+
 .. _#474: https://github.com/psss/did/pull/474
 .. _#460: https://github.com/psss/did/pull/460
 .. _#469: https://github.com/psss/did/pull/469
