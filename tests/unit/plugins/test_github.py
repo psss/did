@@ -1,10 +1,12 @@
 # coding: utf-8
 """ Tests for the GitHub plugin """
 
+import json
 import logging
 import os
 import time
 from tempfile import NamedTemporaryFile
+from unittest.mock import Mock, patch
 
 import pytest
 from _pytest.logging import LogCaptureFixture
@@ -208,3 +210,64 @@ def test_github_pull_requests_merged():
     assert any(
         "psss/did#214 - Enable copr builds in Packit" in str(stat)
         for stat in stats)
+
+
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#  Offline tests
+# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+PULL_URL = "https://api.github.com/repos/psss/did/pulls/1"
+ISSUE_URL = "https://api.github.com/repos/psss/did/issues/1"
+
+SEARCH_RESULT = {
+    "items": [{
+        "number": 1,
+        "title": "Test item",
+        "html_url": "https://github.com/psss/did/pull/1",
+        "url": ISSUE_URL,
+        "comments_url": f"{ISSUE_URL}/comments",
+        "pull_request": {"url": PULL_URL},
+        }]
+    }
+
+
+def fake_github(timestamp):
+    """ Respond with an item commented and reviewed at given time """
+    activity = {
+        "user": {"login": "psss"},
+        "created_at": timestamp,
+        "submitted_at": timestamp,
+        }
+
+    def get(url, **_):
+        data = SEARCH_RESULT if "/search/issues?" in url else [activity]
+        return Mock(
+            status_code=200, headers={}, links={},
+            text=json.dumps(data), json=lambda: data)
+
+    return get
+
+
+# In a class to avoid the nap in teardown_function
+class TestGitHubTimeRange:  # pylint: disable=too-few-public-methods
+    """ Comments and reviews are matched against the whole last day """
+
+    @pytest.mark.parametrize(("timestamp", "included"), [
+        ("2015-09-04T23:59:59Z", False),
+        ("2015-09-05T00:00:00Z", True),
+        ("2015-09-06T13:15:00Z", True),
+        ("2015-09-06T23:59:59Z", True),
+        ("2015-09-07T00:00:00Z", False),
+        ])
+    @pytest.mark.parametrize(("option", "index"), [
+        ("--gh-issues-commented", 1),
+        ("--gh-pull-requests-commented", 4),
+        ("--gh-pull-requests-reviewed", 6),
+        ])
+    def test_range_limits(self, option, index, timestamp, included):
+        """ Only activity within the range is reported """
+        did.base.Config(CONFIG)
+        with patch("did.plugins.github.requests.get", fake_github(timestamp)):
+            result = did.cli.main(f"{option} {INTERVAL}")
+        stats = result[0][0].stats[0].stats[index].stats
+        assert len(stats) == (1 if included else 0)

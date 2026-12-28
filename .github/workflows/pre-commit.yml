@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.x'
       # ensure all dependencies are available to satisfy pylint pre-commit hook checks
-      - run: sudo apt-get install -y libkrb5-dev python3-pytest
+      - run: sudo apt-get update && sudo apt-get install -y libkrb5-dev python3-pytest
       - run: python -m venv --system-site-packages .venv
       - run: source .venv/bin/activate && pip install --upgrade pip setuptools pre-commit
       - run: source .venv/bin/activate && python -m pip install --upgrade '.[all]'  --upgrade-strategy eager

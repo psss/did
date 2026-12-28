@@ -76,7 +76,7 @@ pull-requests-merged
 import json
 import re
 import time
-from datetime import datetime
+from datetime import date, datetime
 
 import requests
 from tenacity import (RetryError, Retrying, retry_if_exception_type,
@@ -130,8 +130,8 @@ class GitHub():
 
     def commented_in_range(self,
                            commented_issues: list,
-                           since: datetime,
-                           until: datetime,
+                           since: date,
+                           until: date,
                            login: str) -> list:
         valid_issues = []
         for issue in commented_issues:
@@ -150,7 +150,7 @@ class GitHub():
                     created_at = datetime.strptime(
                         comment["created_at"],
                         r"%Y-%m-%dT%H:%M:%SZ"
-                        )
+                        ).date()
                     if created_at > until:
                         # Comments are sorted by created_at asc
                         issue_checked = True
@@ -167,8 +167,8 @@ class GitHub():
 
     def reviewed_in_range(self,
                           reviewed_pulls: list,
-                          since: datetime,
-                          until: datetime,
+                          since: date,
+                          until: date,
                           login: str) -> list:
         """
         Keep only pull requests actually reviewed within the given range
@@ -196,7 +196,7 @@ class GitHub():
                     if not review.get("submitted_at"):
                         continue
                     submitted_at = datetime.strptime(
-                        review["submitted_at"], r"%Y-%m-%dT%H:%M:%SZ")
+                        review["submitted_at"], r"%Y-%m-%dT%H:%M:%SZ").date()
                     if submitted_at > until:
                         # Reviews are sorted by submitted_at asc
                         pull_checked = True
@@ -398,7 +398,7 @@ class IssueCommented(Stats):
             )
         commented_issues = self.parent.github.search(query)
         valid_issues = self.parent.github.commented_in_range(
-            commented_issues, since.datetime, until.datetime, login
+            commented_issues, since.date, until.date, login
             )
         self.stats = [
             Issue(issue, self.parent) for issue in valid_issues]
@@ -432,7 +432,7 @@ class PullRequestsCommented(Stats):
             )
         commented_issues = self.parent.github.search(query)
         valid_issues = self.parent.github.commented_in_range(
-            commented_issues, since.datetime, until.datetime, login
+            commented_issues, since.date, until.date, login
             )
         self.stats = [
             Issue(issue, self.parent) for issue in valid_issues]
@@ -469,7 +469,7 @@ class PullRequestsReviewed(Stats):
             )
         reviewed_pulls = self.parent.github.search(query)
         valid_pulls = self.parent.github.reviewed_in_range(
-            reviewed_pulls, since.datetime, until.datetime, login)
+            reviewed_pulls, since.date, until.date, login)
         self.stats = [
             Issue(issue, self.parent) for issue in valid_pulls]
 
